@@ -55,7 +55,6 @@ export function FruitBall({ kind, x, y, rotten = false, honeyed = false, pickled
       flashColor={LIGHT}
       shader={fruitShaded(kind, { rotten, honeyed, frozen, glaze, relit, wet }) ? FRUIT_SHADER : ""}
       params={fruitParams(kind, { rotten, honeyed, frozen, glaze, seed, relit, wet })}
-      lookup="ramps.png"
     />
   );
 }

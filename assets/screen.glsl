@@ -20,6 +20,12 @@
 // params[7]  where the lamp's pool of light is, across, in game pixels (0: none): a warm light over the jar, falling off
 //            into the wall through the dither.
 //
+// params[8]  1 while the jar is in the open (nothing up over it): what is inside the jar, between its walls from above its rim
+//            down to its floor, is then left in whatever colour it comes in and the light gives it, and not put on the palette.
+//            That is the fruit, lit by their own shader (assets/fruit.glsl) in colours the palette does not have, and the
+//            liquid. The empty glass behind them is still shaded in its bands of dither. Everything else on the screen (the
+//            wall, the wood, the glass, the boards) stays strict.
+//
 // It works by the art's pixels (two game pixels square), so the dither is as coarse as the art.
 
 const vec2 GAME = vec2(640.0, 360.0);
@@ -85,6 +91,9 @@ vec4 effect(vec2 uv) {
   vec2 d = (at - GAME / 2.0) / (GAME / 2.0);
   float out_ = length(d);
   vec3 rgb = c.rgb;
+  // Whether this pixel is something inside the jar: within its walls, and not the bare glass (the glass's own dark tint).
+  vec3 tint = c.rgb - vec3(0.125, 0.180, 0.216);
+  bool inJar = params[8] > 0.5 && abs(at.x - params[7]) < 96.0 && at.y > 64.0 && at.y < 344.0 && dot(tint, tint) > 0.0004;
 
   // The Flip jar, as gravity turns: the picture is dragged up and down for a moment.
   float smear = params[6];
@@ -154,5 +163,5 @@ vec4 effect(vec2 uv) {
     rgb = mix(rgb, vec3(grey) * 0.9, drained * 0.7);
   }
 
-  return vec4(onPalette(rgb, q), c.a);
+  return vec4(inJar ? rgb : onPalette(rgb, q), c.a);
 }

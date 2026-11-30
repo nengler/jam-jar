@@ -80,9 +80,10 @@ export function Play() {
   const device = useInputDevice();
   const keys = device === "keyboard";
   const speed = useGame((g) => g.speed);
-  const { pause, toTitle, setSpeed, setMood, setBoss, start, toLesson, hold } = useGame.actions();
+  const { pause, toTitle, setSpeed, setMood, setBoss, setCovered, start, toLesson, hold } = useGame.actions();
   const boss = useGame((g) => g.boss);
   const flipped = useGame((g) => g.flipped);
+  const wasCovered = useGame((g) => g.covered);
   const mood = useGame((g) => g.mood);
   // The first game's tutorial: which lesson the player is at (rules/tutorial.ts).
   const tutorial = useGame((g) => g.tutorial);
@@ -258,6 +259,9 @@ export function Play() {
     // The kitchen recedes while something is up over it, and comes back after.
     const covered = (s.run.phase === "pick" && !s.peek && !(opensAt(s.run) && s.intro < INTRO.end)) || s.run.phase === "rent" || s.run.phase === "over" || s.run.phase === "won" || s.whole;
     s.recede = Math.max(0, Math.min(1, s.recede + (covered ? dt : -dt) / RECEDE_TIME));
+    // The screen's shader lets the jar's fruit keep their own colours only while nothing is over them (Main.tsx): it is told
+    // when the kitchen has come all the way back.
+    if ((covered || s.recede > 0) !== wasCovered) setCovered(covered || s.recede > 0);
     if (pace !== speed) setSpeed(pace);
     // What the whole screen shows of the run (Main.tsx): its last turn, the rent missed.
     if (moodOf(s.run) !== mood) setMood(moodOf(s.run));
