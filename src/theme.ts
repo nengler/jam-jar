@@ -176,6 +176,8 @@ function rgbOf(hex: string): [number, number, number] {
 export const FRUIT_SHADER = "fruit.glsl";
 const SHIMMERS: Readonly<Partial<Record<FruitKind, string>>> = { goldenapple: GOLD, dragonfruit: "#df84a5" };
 const NO_PARAMS: readonly number[] = [];
+/** What the shader is told of the liquid's surface when there is none. */
+const NO_LIQUID = 1000;
 
 /** What can be on a fruit that changes how it is drawn. */
 export interface FruitState {
@@ -185,27 +187,36 @@ export interface FruitState {
   glaze?: Glaze | null;
   /** Sets one fruit's shimmer apart in time from another's: its id, or its place. */
   seed?: number;
+  /** In the jar: lit where it lies, whichever way it has rolled. */
+  relit?: boolean;
+  /** How far below its middle the surface of the jar's liquid is, in pixels (negative: above it), the liquid's colour and its surface's. */
+  wet?: { below: number; colour: string; line: string } | null;
 }
 
 /**
- * Whether a fruit is drawn through the shader: a Frozen, rotten or honeyed one, a glazed one, a Golden Apple, a Legendary. The
- * rest are plain sprites, which is most of a jar: each shaded sprite is drawn on its own.
+ * Whether a fruit is drawn through the shader: one in the jar (lit where it lies, and coloured by the liquid it sits in), and
+ * anywhere a Frozen, rotten or honeyed one, a glazed one, a Golden Apple, a Legendary. The rest (the shelf, the cards, the
+ * shop) are plain sprites. Each shaded sprite is drawn on its own.
  */
 export function fruitShaded(kind: FruitKind, state: FruitState): boolean {
-  return state.frozen === true || state.rotten === true || state.honeyed === true || (state.glaze ?? null) !== null || SHIMMERS[kind] !== undefined;
+  return state.relit === true || (state.wet ?? null) !== null || state.frozen === true || state.rotten === true || state.honeyed === true || (state.glaze ?? null) !== null || SHIMMERS[kind] !== undefined;
 }
 
 /**
  * The numbers the shader takes for a fruit (see assets/fruit.glsl): its look (frost, rot and honey come before a shimmer, as their
- * tints do), the shimmer's colour (its glaze's, or its kind's), and where in its cycle it is.
+ * tints do), the shimmer's colour (its glaze's, or its kind's), where in its cycle it is, whether it is lit where it lies, and the
+ * liquid it sits in.
  */
 export function fruitParams(kind: FruitKind, state: FruitState): readonly number[] {
   if (!fruitShaded(kind, state)) return NO_PARAMS;
+  const wet = state.wet ?? null;
+  const place = [state.relit === true ? 1 : 0, wet === null ? NO_LIQUID : wet.below, ...(wet === null ? [0, 0, 0, 0, 0, 0] : [...rgbOf(wet.colour), ...rgbOf(wet.line)])];
   const offset = (((state.seed ?? 0) * 0.37) % 1 + 1) % 1;
-  if (state.frozen === true) return [2, 0, 0, 0, offset];
-  if (state.rotten === true) return [4, 0, 0, 0, offset];
-  if (state.honeyed === true) return [3, 0, 0, 0, offset];
+  if (state.frozen === true) return [2, 0, 0, 0, offset, ...place];
+  if (state.rotten === true) return [4, 0, 0, 0, offset, ...place];
+  if (state.honeyed === true) return [3, 0, 0, 0, offset, ...place];
   const glaze = state.glaze ?? null;
+  if (glaze === null && SHIMMERS[kind] === undefined) return [0, 0, 0, 0, offset, ...place];
   const [r, g, b] = rgbOf(glaze !== null ? GLAZE_COLOR[glaze] : (SHIMMERS[kind] ?? LIGHT));
-  return [1, r, g, b, offset];
+  return [1, r, g, b, offset, ...place];
 }

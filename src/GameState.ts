@@ -43,6 +43,8 @@ export const useGame = createGameState(
     mood: "" as Mood,
     /** The boss jar the play screen is at, as the screen's shader numbers it (0 for none; `bossCode`), and whether its gravity is turned over. */
     boss: 0,
+    /** Whether a board is up over the jar on the play screen (the pick, the rent, the end, the pool): the screen's shader then draws the jar's fruit in the palette like everything else. */
+    covered: false,
     flipped: false,
     learned: learnedMoments(),
     /** The step of the first game's tutorial the player is at (rules/tutorial.ts); past the last lesson once it is over. */
@@ -90,7 +92,12 @@ export const useGame = createGameState(
       s.boss = boss;
       s.flipped = flipped;
     },
+    /** A board came up over the jar, or went. */
+    setCovered(s, covered: boolean) {
+      s.covered = covered;
+    },
     start(s) {
+      s.covered = false;
       s.speed = 1;
       s.mood = "";
       s.boss = 0;
@@ -107,6 +114,7 @@ export const useGame = createGameState(
       s.screen = "settings";
     },
     toTitle(s) {
+      s.covered = false;
       s.speed = 1;
       s.mood = "";
       s.boss = 0;

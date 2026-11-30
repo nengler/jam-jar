@@ -51,9 +51,14 @@ export function Jar({ run, onReport, lift = 0, angle: drawn, split = 0 }: JarPro
             <Sprite image="jar-back.png" />
             <Frame id="jar" pad={-4} />
           </Flex>
-          {/* The liquid pooled at the bottom, behind the fruit, with a lighter line along its surface. */}
-          {run.juice > 0 && <Shape kind="rect" x={JAR.left} y={top} width={width} height={run.juice} color={JUICE[liquid].body} />}
-          {run.juice > 0 && <Shape kind="rect" x={JAR.left} y={top} width={width} height={2} color={JUICE[liquid].top} />}
+          {/* The liquid pooled at the bottom, behind the fruit, with a lighter line along its surface: two plain rectangles, which
+              a shader sets moving (assets/liquid.glsl: the surface rocks, bubbles rise). */}
+          {run.juice > 0 && (
+            <Layer shader="liquid.glsl" params={[top, JAR.floor, JAR.left, JAR.right]}>
+              <Shape kind="rect" x={JAR.left} y={top} width={width} height={run.juice} color={JUICE[liquid].body} />
+              <Shape kind="rect" x={JAR.left} y={top} width={width} height={2} color={JUICE[liquid].top} />
+            </Layer>
+          )}
         </Entity>
       </Entity>
       {/* The floor and two walls, tall enough that nothing pops over them. */}
@@ -79,6 +84,9 @@ export function Jar({ run, onReport, lift = 0, angle: drawn, split = 0 }: JarPro
           held={held}
           plunging={(f.plunging ?? 0) > 0}
           surface={run.lime ? top : JAR.floor + 100}
+          wetTop={run.juice > 0 ? top : null}
+          wetColour={JUICE[liquid].body}
+          wetLine={JUICE[liquid].top}
           pull={pull}
           flipped={run.flipped}
           lean={angle}
@@ -92,7 +100,8 @@ export function Jar({ run, onReport, lift = 0, angle: drawn, split = 0 }: JarPro
         />
       ))}
       <Entity x={JAR.right} y={JAR.floor} rotation={angle}>
-        <Sprite image="jar-front.png" x={x - JAR.right} y={y - JAR.floor - lift} />
+        {/* The glass in front: its drawn shine, with a glint that runs down it now and then (assets/glass.glsl). */}
+        <Sprite image="jar-front.png" shader="glass.glsl" x={x - JAR.right} y={y - JAR.floor - lift} />
       </Entity>
     </Layer>
   );

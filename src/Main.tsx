@@ -27,6 +27,9 @@ export default function Main() {
   // And the boss jar's look: how long the play screen has been at this boss jar, and since its gravity last turned over.
   const boss = useGame((s) => s.boss);
   const flipped = useGame((s) => s.flipped);
+  // The fruit in the jar keep the colours their shader gives them (the rest of the screen is put on the palette) while the jar
+  // is in the open: not under a board or the pause menu.
+  const covered = useGame((s) => s.covered);
   const fx = useMutable({ mood: "", time: 0, boss: 0, bossTime: 0, flipped: false, flipTime: 99, up: 0 });
   useUpdate((dt) => {
     // How long the game has been up: its first screen comes out of the dark (`opening`).
@@ -53,7 +56,7 @@ export default function Main() {
         {/* No music for now: the only tracks on hand are loops of a few seconds, which wear thin at once. `<Music src="theme.ogg"
             fade={1} />` here, outside the screens, plays one on from the title into a run. */}
         {/* Everything is in one layer, drawn through the screen's shader; where shaders do not run it is drawn as it is. */}
-        <Layer shader="screen.glsl" lookup="screen-palette.png" params={screenParams(styled, mood, mood === fx.mood ? fx.time : 0, { boss: fx.boss, bossTime: fx.bossTime, flipped: fx.flipped, flipTime: fx.flipTime }, lampOf(screen))}>
+        <Layer shader="screen.glsl" lookup="screen-palette.png" params={screenParams(styled, mood, mood === fx.mood ? fx.time : 0, { boss: fx.boss, bossTime: fx.bossTime, flipped: fx.flipped, flipTime: fx.flipTime }, lampOf(screen), !covered && !paused)}>
           {/* One screen at a time, and a change of screen fades through the dark. */}
           <Router route={screen} transition={fadeThrough} duration={SCREEN_FADE} coverColor={NIGHT}>
             <Route name="title">

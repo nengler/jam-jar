@@ -8,7 +8,19 @@
 //   2  frost: an icy rim toward the light, and crystals that twinkle (a Frozen fruit; its tint makes them ice blue).
 //   3  honey: a slow sheen running down it, and a bright rim (a honeyed fruit).
 //   4  rot: blotches of mould that turn with the fruit, and its far edge gone dark (a rotten fruit).
+//   0  nothing special: only what follows.
 // params[4] is where in its cycle this fruit is (0 to 1), so a jar of them does not all shine at once.
+//
+// Two more things are done to any fruit, whatever its look, when they are asked for. Both make colours the palette does not
+// have, which is what a shader is for; the whole screen's shader leaves what is inside the jar as it comes (assets/screen.glsl,
+// params[8]), so they show as they are made here.
+// params[5]  1 for a fruit in the jar: it is lit where it lies. The picture's own shading turns with the fruit as it rolls; this
+//            does not: the edge toward the light is brightened and warmed, and the far edge and a crescent of the far side are
+//            put in a cool shadow, so a pile reads as lit by one lamp however each fruit has come to rest.
+// params[6]  how far below the fruit's middle the surface of the jar's liquid is, in game pixels (negative: above it; 1000 or
+//            more: there is none). Under the surface the fruit is darker and a little cooler, with a trace of the liquid's colour,
+//            params[7..9] (a trace: any more of lime juice and a red fruit is brown), and the surface is a line of params[10..12]
+//            across it, rocking as the liquid does (assets/liquid.glsl).
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -60,6 +72,21 @@ vec4 effect(vec2 uv) {
     if (h > 0.7) rgb *= vec3(0.55, 0.78, 0.5);
     if (h > 0.93) rgb = mix(rgb, vec3(0.66, 0.79, 0.35), 0.6);
     rgb *= 1.0 - dark * 0.35;
+  }
+  if (params[5] > 0.5) {
+    // Where on the fruit this pixel is, as the screen has it: -1 to 1 across, the light toward the top left.
+    vec2 n = s / (across * 0.5);
+    float facing = dot(n, normalize(vec2(-1.0, -1.0)));
+    if (dark > 0.5) rgb *= vec3(0.66, 0.64, 0.84);
+    else if (facing < -0.5) rgb *= vec3(0.76, 0.74, 0.9);
+    else if (lit > 0.5) rgb = mix(rgb, vec3(1.0, 0.95, 0.84), 0.38);
+  }
+  if (params[6] < 999.0) {
+    // The surface where this fruit is, rocking by an art pixel as the liquid's does.
+    float rock = floor(sin(q.x * 0.33 + time * 2.1) * 0.8 + 0.5);
+    float under = floor(s.y) - floor(params[6] / 2.0) - rock;
+    if (under >= 0.0 && under < 1.0) rgb = param3(10);
+    else if (under >= 1.0) rgb = mix(rgb * vec3(0.74, 0.76, 0.84), param3(7), 0.07);
   }
   return vec4(rgb, c.a);
 }
