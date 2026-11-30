@@ -61,7 +61,7 @@ changes them.
 
 The screens word their prompts by what the player is using, whichever was pressed last: a keyboard is told its keys, a
 mouse or a finger to tap and drag, and no key is named to a player who has not pressed one (the engine's `useInputDevice`).
-The whole screen is drawn through a shader (`assets/screen.glsl`): the corners fall away into the dark, every pixel is put on the screen's palette with a dither. That palette is 29 of the art's 46 colours (`tools/palette/screen.hex`, written to `assets/screen-palette.png`): fifteen for everything, eleven more that only the fruit are drawn in, and three that calm the jar's glass, the wood and the paper. The art is drawn in all of Apollo, and the screen shows it in fewer, so the wall, the glass, the wood and the panels are dithered where a colour lies between two of them, and the fruit keep their own, the edges warm on a cycle's last turn, and the colour drains when the rent is missed. The settings' Screen row turns it off (Plain). Each boss jar has a look of its own in that shader (the dark closes in from the sides for the Peg jar and all round for the Blind jar, the light falls from the low side for the Tilted jar, and the Flip jar's dark hangs from the side the pile falls away from, with a smear as gravity turns). The kitchen wall, behind the title, the settings and the game, and the shop's backdrop are a slow swirl of paint (`assets/swirl.glsl`), a change of screen fades through the dark, and the pick and the shop fill in from the top along a dithered edge as they come up (`assets/dissolve.glsl`). When the pick, a board or the pause menu comes up, the kitchen behind it recedes to four colours (`assets/recede.glsl`), and the rent's, the end's and the pool's boards fill in as the pick does. A board's shadow, a score's popup going and the tutorial's card coming are see-through for a moment, which the screen's shader draws as a dither; it also puts a warm pool of lamp light over the jar. Special fruit and blasts have shaders of their own (`assets/fruit.glsl`, `assets/blast.glsl`). `tse screenshot --gpu` shows them; the plain `tse screenshot` and the tests run none.
+The whole screen is drawn through a shader (`assets/screen.glsl`): the corners fall away into the dark, every pixel is put on the screen's palette with a dither. That palette is 29 of the art's 46 colours (`tools/palette/screen.hex`, written to `assets/screen-palette.png`): fifteen for everything, eleven more that only the fruit are drawn in, and three that calm the jar's glass, the wood and the paper. The art is drawn in all of Apollo, and the screen shows it in fewer, so the wall, the glass, the wood and the panels are dithered where a colour lies between two of them, and the fruit keep their own, the edges warm on a cycle's last turn, and the colour drains when the rent is missed. The settings' Screen row turns it off (Plain). Each boss jar has a look of its own in that shader (the dark closes in from the sides for the Peg jar and all round for the Blind jar, the light falls from the low side for the Tilted jar, and the Flip jar's dark hangs from the side the pile falls away from, with a smear as gravity turns). The kitchen wall, behind the title, the settings and the game, is drawn by a shader (`assets/kitchen.glsl`): trellis wallpaper, a window with the sky in it and the window's light lying across the wall. The hour in the window moves on with each rent cycle, from afternoon through sunset and night to dawn. The shop's backdrop is a slow swirl of paint (`assets/swirl.glsl`), a change of screen fades through the dark, and the pick and the shop fill in from the top along a dithered edge as they come up (`assets/dissolve.glsl`). When the pick, a board or the pause menu comes up, the kitchen behind it recedes to four colours (`assets/recede.glsl`), and the rent's, the end's and the pool's boards fill in as the pick does. A board's shadow, a score's popup going and the tutorial's card coming are see-through for a moment, which the screen's shader draws as a dither; it also puts a warm pool of lamp light over the jar. Special fruit and blasts have shaders of their own (`assets/fruit.glsl`, `assets/blast.glsl`). So has the liquid in the jar (`assets/liquid.glsl`: its surface rocks and bubbles rise through it) and the jar's glass (`assets/glass.glsl`: a glint runs down its shine every few seconds). `tse screenshot --gpu` shows them; the plain `tse screenshot` and the tests run none.
 
 For a player at a keyboard, the keys for the pick and the shop are on screen the first time each comes up and not again;
 the pause menu always lists them. That, and the two volumes on the settings screen (music and sounds, 0 to 10), are the
@@ -635,7 +635,7 @@ The Quince is about neutral: a pick that costs nothing, with a placement to read
 built as the design doc has it (two Rotten fruit merging beside it come out fresh, +3), then tried as any Merge with a Rotten
 fruit in it, then as freshening a Rotten neighbour each turn. Each scored the same 13 to 19 points a run, all of it its own
 landing: in a five-turn cycle rot comes late, and seldom sits beside the Medlar. It is held back from the game until it is
-redesigned; its picture is in `art/fruit/medlar.aseprite`.
+redesigned; `tools/fruit.py` still draws its picture.
 
 ## Looking at it without playing
 
@@ -671,8 +671,9 @@ saved data and reads none.
   names the colours, the fonts and the Kenney frames every screen is made of. `settings.ts` is the player's settings, which the
   engine keeps between launches (the game has an id, `<Game id="jam-jar">`, which is what turns that on).
 - `tools/install-engine.ts` packs `../tse` and installs it without saving. `tools/balance.ts` is the balance run above.
-- `art/` holds every picture as it is drawn, as an Aseprite file: at its art size (half its size on the screen), in the Apollo
-  palette (`art/README.md`). `tools/make-assets.py` (Python with Pillow) flattens each (`tools/aseprite.py` reads the files, so
+- `art/` holds every drawn picture, as an Aseprite file: at its art size (half its size on the screen), in the Apollo
+  palette (`art/README.md`). The fruit are not there: `tools/fruit.py` draws each one by code, a function a fruit, and a file
+  saved as `art/fruit/<kind>.aseprite` replaces the one it draws. `tools/make-assets.py` (Python with Pillow) flattens each (`tools/aseprite.py` reads the files, so
   Aseprite need not be installed), checks it and doubles it into `assets/` as a PNG, writes each fruit's ball size to
   `src/rules/sizes.ts`, copies the sounds and makes the tally's notes. npm runs it before `dev`, `build`, `check`, `test` and
   `package`, so a saved picture is in the game the next time it starts. `assets/` stays in git: the Pages build packages it
@@ -680,11 +681,8 @@ saved data and reads none.
 
 ## Credits
 
-- Fruit art: one picture per fruit in `art/fruit/`, for now cut from a 16 x 16 pixel fruit sheet (`tools/fruit/`; its source
-  and licence are still to be added there) and to be replaced one by one. Stand-ins:
-  the Durian is the Pineapple, the Seed the brown Kiwi, the Melon the round green one, the Prune the Blackberry, the Fig the
-  Aubergine and the Honeydew the golden Apple. The Pitaya is the sheet's Dragon Fruit and the Dragonfruit its
-  white-fleshed one. The Fruit Fly was drawn for the game.
+- Fruit art: drawn by code for the game (`tools/fruit.py`). The pictures it replaced were cut from a 16 x 16 pixel fruit
+  sheet, which is still in `tools/fruit/` and no longer used.
 - There is no music for now: the tracks on hand are loops of 10 to 48 seconds (the one that played, Farm Frolics, is 10.7),
   which wear thin at once. `src/Main.tsx` says where a `<Music>` goes back, and the settings screen's music row is out with it.
 - [Kenney](https://kenney.nl) pixel art, CC0: the boards, cards, buttons and the slate (UI Pack - Pixel Adventure),
@@ -694,7 +692,7 @@ saved data and reads none.
   is on this repo's `Assets` release; `tools/kenney/README.md` says which file each came from.
 - [plinkfx](https://github.com/maximilianfeix/plinkfx) sounds, CC0: the shop's till and its "no", and juice or milk pouring
   into the jar. They are synthesised, not recorded; `tools/plinkfx/README.md` says which each is and how to render one again.
-- The backdrop moves a little: the wallpaper drifts slowly, and a few motes of dust rise through the air (`src/Backdrop.tsx`).
+- The backdrop moves a little: clouds cross the window, its light on the wall breathes, and a few motes of dust rise through the air (`src/Backdrop.tsx`).
   No shader: the engine's software renderer, which the tests and `tse screenshot` use, runs none, and a shader would blend
   colours off the palette.
 - Drawn for the game, in Apollo colours at the same 2x pixel: the kitchen (wallpaper over a wooden counter), the jar's glass,

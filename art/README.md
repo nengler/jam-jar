@@ -1,6 +1,6 @@
 # Art
 
-Every picture in the game, as it is drawn, as an [Aseprite](https://www.aseprite.org) file (`.aseprite`): at its **art size**, half its size on the 640 x 360 screen (an art pixel is 2 x 2
+Every drawn picture in the game, as an [Aseprite](https://www.aseprite.org) file (`.aseprite`): at its **art size**, half its size on the 640 x 360 screen (an art pixel is 2 x 2
 screen pixels, the game's canvas is 320 x 180 of them), in the [Apollo palette](https://lospec.com/palette-list/apollo)
 (`tools/palette/apollo.hex`), every pixel fully solid or fully clear.
 
@@ -22,7 +22,8 @@ on, noted below.
 
 ## fruit/
 
-One per fruit, each at a size fixed by the fruit (the merge ladder and its ball's radius depend on it): see `fruit/README.md`.
+Empty unless a fruit has been drawn by hand: the fruit's pictures are made by code (`tools/fruit.py`). A file saved here as
+`<kind>.aseprite`, at the size fixed by the fruit, replaces the one the code draws: see `fruit/README.md`.
 
 ## kitchen/
 
@@ -79,6 +80,6 @@ one is redrawn at art size, move it to another folder (`ui/` for the frames, a n
 
 ## Where they came from
 
-The fruit are placeholders cut from a pixel fruit sheet (`tools/fruit/`). The frames, the wallpaper's trellis, the coin and the
+The fruit are drawn by code (`tools/fruit.py`). The frames, the wallpaper's trellis, the coin and the
 explosion are [Kenney](https://kenney.nl)'s (CC0), recoloured onto Apollo once (`tools/kenney/` has the originals). The rest
 was drawn for the game.

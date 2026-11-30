@@ -440,7 +440,7 @@ export function Play() {
       {/* The kitchen and everything in it is one layer: when something comes up over it (the pick, a board, the pause menu) it
           recedes to a few colours (assets/recede.glsl). */}
       <Layer shader="recede.glsl" params={recedeParams(paused ? 1 : s.recede)}>
-      <Backdrop />
+      <Backdrop cycle={run.cycle} />
 
       {/* The jar, what is drawn on it and its points: all raised together when it is picked out. */}
       <Raise id="jar">

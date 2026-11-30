@@ -36,7 +36,7 @@ export function Title({ name }: { name: string }) {
   const time = Math.max(0, up - s.wait);
   return (
     <Entity>
-      <Backdrop />
+      <Backdrop window={false} />
       {/* The entrance's sounds: the name lands, the jar lands, and a bloop for each button as it slides in. */}
       <Thud at={s.wait + LANDS} />
       <Thud at={s.wait + ENTER.jar + LANDS} />
