@@ -84,6 +84,9 @@ export function Jar({ run, onReport, lift = 0, angle: drawn, split = 0 }: JarPro
           held={held}
           plunging={(f.plunging ?? 0) > 0}
           surface={run.lime ? top : JAR.floor + 100}
+          wetTop={run.juice > 0 ? top : null}
+          wetColour={JUICE[liquid].body}
+          wetLine={JUICE[liquid].top}
           pull={pull}
           flipped={run.flipped}
           lean={angle}

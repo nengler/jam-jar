@@ -26,6 +26,11 @@ interface FruitProps {
   plunging: boolean;
   /** The y of the surface of lime juice in the jar, which floats the fruit in it; at or below the floor when there is none. */
   surface: number;
+  /** The y of the surface of whatever liquid is in the jar (lime juice or milk), for how the fruit is drawn in it; null when there is none. */
+  wetTop: number | null;
+  /** That liquid's colour, and the colour of the line along its surface. */
+  wetColour: string;
+  wetLine: string;
   /** A steady pull to the right, in pixels per second per second: the Tilted jar. */
   pull: number;
   /** Its gravity is turned over: it falls up (the Flip jar). */
@@ -73,7 +78,7 @@ const JUICE_DRAG = 0.12;
  * blowing up). A blast reaches it as a kick through its props. The ball has no angle of its own, so the fruit's turning is
  * drawn from how it moves: it rolls along what it touches.
  */
-export function Fruit({ id, kind, r, x0, y0, rotten, honeyed, pickled, frozen, held, plunging, surface, pull, flipped, lean, lit, glaze, glow, kicks, kickX, kickY, onReport }: FruitProps) {
+export function Fruit({ id, kind, r, x0, y0, rotten, honeyed, pickled, frozen, held, plunging, surface, wetTop, wetColour, wetLine, pull, flipped, lean, lit, glaze, glow, kicks, kickX, kickY, onReport }: FruitProps) {
   // `turn` is how far it has rolled, in radians; `lastX` where it was a step ago.
   const s = useMutable({ kicked: 0, turn: 0, lastX: x0, lastY: y0, fall: 0, squash: 0, hit: 1, flat: 0 });
   const { x, y, contacts, push, speed, pin, setGravity, setGravityX, stick } = useBall({
@@ -130,11 +135,13 @@ export function Fruit({ id, kind, r, x0, y0, rotten, honeyed, pickled, frozen, h
   // The squash is the jar's up and down, not the fruit's own: it is around the fruit's turning, not inside it. It is pinned at the
   // fruit's underside (its top, under a turned-over gravity), so a flattened fruit still sits on what it landed on.
   const sink = r * s.squash * (flipped ? -1 : 1);
+  // What of it is under the jar's liquid is drawn as seen through it (assets/fruit.glsl).
+  const wet = wetTop === null ? null : { below: wetTop - y - sink, colour: wetColour, line: wetLine };
   // A grown Gourd is its picture scaled up to its size.
   const grow = r / FRUITS[kind].radius;
   return (
     <Entity x={leanX(x, y, lean, JAR.right, JAR.floor)} y={leanY(x, y, lean, JAR.right, JAR.floor) + sink} scaleX={grow * (1 + s.squash)} scaleY={grow * (1 - s.squash)}>
-      <FruitBall kind={kind} x={0} y={0} turn={s.turn + lean} rotten={rotten} honeyed={honeyed} pickled={pickled} frozen={frozen} lit={lit} glow={glow} glaze={glaze} seed={id} />
+      <FruitBall kind={kind} x={0} y={0} turn={s.turn + lean} rotten={rotten} honeyed={honeyed} pickled={pickled} frozen={frozen} lit={lit} glow={glow} glaze={glaze} seed={id} relit wet={wet} />
       {glaze !== undefined && <GlazeMark glaze={glaze} x={FRUITS[kind].radius * 0.65} y={-FRUITS[kind].radius * 0.65} />}
     </Entity>
   );

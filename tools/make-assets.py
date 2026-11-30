@@ -329,6 +329,32 @@ def write_palette() -> None:
     picture.save(ASSETS / "screen-palette.png")
 
 
+# Apollo is seven ramps, each darkest first, in the order its file lists them: six of six colours and the greys' ten.
+RAMPS = (6, 6, 6, 6, 6, 6, 10)
+
+
+def write_ramps() -> None:
+    """The art's colours with, under each, the next one down its ramp and the next one up (assets/ramps.png, three pixels high):
+    what the fruit's shader steps a pixel to when it puts it in shadow or in the light (assets/fruit.glsl reads it as its
+    `lookup`), so a lit fruit is still drawn in the art's colours. A step goes to the nearest colour along the ramp that is on
+    the screen's palette, so the whole screen's shader leaves it as it is; at a ramp's end a colour steps to itself."""
+    apollo = [tuple(int(line[i : i + 2], 16) for i in (0, 2, 4)) for line in (ROOT / "tools" / "palette" / "apollo.hex").read_text().split()]
+    screen = {tuple(int(line[i : i + 2], 16) for i in (0, 2, 4)) for line in (ROOT / "tools" / "palette" / "screen.hex").read_text().split()}
+    if sum(RAMPS) != len(apollo):
+        raise SystemExit(f"tools/palette/apollo.hex has {len(apollo)} colours, and RAMPS adds up to {sum(RAMPS)}")
+    picture = Image.new("RGBA", (len(apollo), 3))
+    start = 0
+    for length in RAMPS:
+        ramp = apollo[start : start + length]
+        for at, colour in enumerate(ramp):
+            darker = next((c for c in reversed(ramp[:at]) if c in screen), colour)
+            lighter = next((c for c in ramp[at + 1 :] if c in screen), colour)
+            for row, value in enumerate((colour, darker, lighter)):
+                picture.putpixel((start + at, row), (*value, 255))
+        start += length
+    picture.save(ASSETS / "ramps.png")
+
+
 # The paper's grain (assets/grain.png): the paper's colour and the darker tone its patches are, both on the screen's palette.
 PAPER = (0xE7, 0xD5, 0xB3)
 PAPER_WORN = (0xD7, 0xB5, 0x94)
@@ -383,6 +409,7 @@ def main() -> None:
     ASSETS.mkdir(exist_ok=True)
     pictures = write_pictures()
     write_palette()
+    write_ramps()
     write_grain()
     for name, source in SOUNDS.items():
         shutil.copyfile(KENNEY / source, ASSETS / name)
