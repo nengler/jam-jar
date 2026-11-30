@@ -102,7 +102,7 @@ vec4 effect(vec2 uv) {
   vec2 q = floor(place / 2.0);
   float hour = params[0];
   vec2 window = param2(1);
-  vec2 patch = param2(3);
+  vec2 fall = param2(3);
   float h = fract(hour) * 5.0;
   int a = int(floor(h));
   int b = int(mod(float(a) + 1.0, 5.0));
@@ -119,7 +119,7 @@ vec4 effect(vec2 uv) {
 
   // The window's light on the wall: the window's own shape, slid down and leaning, with the bars' shadow across it. It
   // breathes a little, as light through moving cloud does.
-  vec2 at = q - patch;
+  vec2 at = q - fall;
   vec2 lit = vec2(at.x + at.y * 0.55, at.y / 1.25);
   if (lit.x > 0.0 && lit.x < PANE.x && lit.y > 0.0 && lit.y < PANE.y) {
     bool bar = abs(lit.x - PANE.x / 2.0) < 2.0 || abs(lit.y - PANE.y / 2.0) < 1.5;
