@@ -1,12 +1,11 @@
 // The kitchen wall behind the title, the settings and the game, drawn afresh every frame: trellis wallpaper, a window with the
-// sky in it, and the window's light lying across the wall. Nothing here is a picture. It is drawn by the art's pixels (two
+// sky in it. Nothing here is a picture. It is drawn by the art's pixels (two
 // game pixels square), in the art's colours or between two of them; the whole screen's shader (screen.glsl) then puts every
 // pixel on the palette, so a sky that fades from one colour to the next comes out as a dither.
 //
 // params[0]    the hour, 0 to 1 round the clock: 0 afternoon, 0.2 sunset, 0.4 dusk, 0.6 night, 0.8 dawn. The play screen moves it
 //              on a fifth with each rent cycle.
-// params[1,2]  the window's top left corner, in art pixels (a corner off the screen: no window, only its light).
-// params[3,4]  the top left corner of the patch of light the window throws on the wall, in art pixels.
+// params[1,2]  the window's top left corner, in art pixels (a corner off the screen: no window).
 
 const vec2 PANE = vec2(58.0, 62.0);
 
@@ -40,23 +39,6 @@ vec3 skyLow(int i) {
   if (i == 2) return hex(122, 54, 123);
   if (i == 3) return hex(23, 32, 56);
   return hex(222, 158, 65);
-}
-
-// How strong the light on the wall is at each hour, and its colour.
-float lightOf(int i) {
-  if (i == 0) return 1.0;
-  if (i == 1) return 0.8;
-  if (i == 2) return 0.3;
-  if (i == 3) return 0.45;
-  return 0.7;
-}
-
-vec3 lightColour(int i) {
-  if (i == 0) return hex(60, 94, 139);
-  if (i == 1) return hex(122, 72, 65);
-  if (i == 2) return hex(64, 39, 81);
-  if (i == 3) return hex(37, 58, 94);
-  return hex(122, 72, 65);
 }
 
 // What is seen through the glass at a point of the pane (0,0 its top left), at an hour.
@@ -102,11 +84,6 @@ vec4 effect(vec2 uv) {
   vec2 q = floor(place / 2.0);
   float hour = params[0];
   vec2 window = param2(1);
-  vec2 fall = param2(3);
-  float h = fract(hour) * 5.0;
-  int a = int(floor(h));
-  int b = int(mod(float(a) + 1.0, 5.0));
-  float f = smoothstep(0.0, 1.0, fract(h));
 
   // The wall: dark paper with a trellis on it, each line of the trellis a row of dots; below the rail, plain and darker.
   vec3 c = hex(23, 32, 56);
@@ -116,17 +93,6 @@ vec4 effect(vec2 uv) {
   if (q.y > 132.0) c = hex(16, 20, 31);
   if (q.y == 132.0 || q.y == 133.0) c = hex(37, 58, 94);
   if (q.y > 133.0 && mod(q.x, 24.0) < 1.0) c = hex(23, 32, 56);
-
-  // The window's light on the wall: the window's own shape, slid down and leaning, with the bars' shadow across it. It
-  // breathes a little, as light through moving cloud does.
-  vec2 at = q - fall;
-  vec2 lit = vec2(at.x + at.y * 0.55, at.y / 1.25);
-  if (lit.x > 0.0 && lit.x < PANE.x && lit.y > 0.0 && lit.y < PANE.y) {
-    bool bar = abs(lit.x - PANE.x / 2.0) < 2.0 || abs(lit.y - PANE.y / 2.0) < 1.5;
-    float edge = min(min(lit.x, PANE.x - lit.x), min(lit.y, PANE.y - lit.y)) / 5.0;
-    float strength = mix(lightOf(a), lightOf(b), f) * (0.85 + 0.15 * sin(time * 0.4)) * clamp(edge, 0.0, 1.0);
-    if (!bar) c = mix(c, c + mix(lightColour(a), lightColour(b), f) * 0.5, strength);
-  }
 
   // The window: a wooden frame, four panes, a sill, and its shadow under the sill.
   vec2 w = q - window;
