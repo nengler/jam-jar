@@ -635,7 +635,7 @@ The Quince is about neutral: a pick that costs nothing, with a placement to read
 built as the design doc has it (two Rotten fruit merging beside it come out fresh, +3), then tried as any Merge with a Rotten
 fruit in it, then as freshening a Rotten neighbour each turn. Each scored the same 13 to 19 points a run, all of it its own
 landing: in a five-turn cycle rot comes late, and seldom sits beside the Medlar. It is held back from the game until it is
-redesigned; `tools/fruit.py` still draws its picture.
+redesigned; its picture is in `art/fruit/medlar.aseprite`.
 
 ## Looking at it without playing
 
@@ -671,9 +671,8 @@ saved data and reads none.
   names the colours, the fonts and the Kenney frames every screen is made of. `settings.ts` is the player's settings, which the
   engine keeps between launches (the game has an id, `<Game id="jam-jar">`, which is what turns that on).
 - `tools/install-engine.ts` packs `../tse` and installs it without saving. `tools/balance.ts` is the balance run above.
-- `art/` holds every drawn picture, as an Aseprite file: at its art size (half its size on the screen), in the Apollo
-  palette (`art/README.md`). The fruit are not there: `tools/fruit.py` draws each one by code, a function a fruit, and a file
-  saved as `art/fruit/<kind>.aseprite` replaces the one it draws. `tools/make-assets.py` (Python with Pillow) flattens each (`tools/aseprite.py` reads the files, so
+- `art/` holds every picture as it is drawn, as an Aseprite file: at its art size (half its size on the screen), in the Apollo
+  palette (`art/README.md`). `tools/make-assets.py` (Python with Pillow) flattens each (`tools/aseprite.py` reads the files, so
   Aseprite need not be installed), checks it and doubles it into `assets/` as a PNG, writes each fruit's ball size to
   `src/rules/sizes.ts`, copies the sounds and makes the tally's notes. npm runs it before `dev`, `build`, `check`, `test` and
   `package`, so a saved picture is in the game the next time it starts. `assets/` stays in git: the Pages build packages it
@@ -681,8 +680,11 @@ saved data and reads none.
 
 ## Credits
 
-- Fruit art: drawn by code for the game (`tools/fruit.py`). The pictures it replaced were cut from a 16 x 16 pixel fruit
-  sheet, which is still in `tools/fruit/` and no longer used.
+- Fruit art: one picture per fruit in `art/fruit/`, for now cut from a 16 x 16 pixel fruit sheet (`tools/fruit/`; its source
+  and licence are still to be added there) and to be replaced one by one. Stand-ins:
+  the Durian is the Pineapple, the Seed the brown Kiwi, the Melon the round green one, the Prune the Blackberry, the Fig the
+  Aubergine and the Honeydew the golden Apple. The Pitaya is the sheet's Dragon Fruit and the Dragonfruit its
+  white-fleshed one. The Fruit Fly was drawn for the game.
 - There is no music for now: the tracks on hand are loops of 10 to 48 seconds (the one that played, Farm Frolics, is 10.7),
   which wear thin at once. `src/Main.tsx` says where a `<Music>` goes back, and the settings screen's music row is out with it.
 - [Kenney](https://kenney.nl) pixel art, CC0: the boards, cards, buttons and the slate (UI Pack - Pixel Adventure),

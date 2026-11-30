@@ -29,7 +29,7 @@ interface FruitBallProps {
 }
 
 /**
- * A fruit, centred on (x, y): its pixel sprite (drawn by tools/fruit.py), doubled with no smoothing by tools/make-assets.py. A rotten
+ * A fruit, centred on (x, y): its pixel sprite (art/fruit), doubled with no smoothing by tools/make-assets.py. A rotten
  * fruit is tinted brown, a honeyed one gold; a lit one flashes. A fruit that is something special is drawn through a shader as
  * well (assets/fruit.glsl, `fruitParams`): frost on a Frozen one, mould on a rotten one, a sheen on a honeyed one, and a shimmer
  * on a glazed one, a Golden Apple and a Legendary. Where shaders do not run (tests, screenshots) it has its tint alone.

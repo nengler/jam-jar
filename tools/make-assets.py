@@ -6,9 +6,8 @@ Lays out the game's assets/ from art/ and tools/kenney/:
   flattened (tools/aseprite.py, so Aseprite need not be installed), checked, then doubled with no smoothing to
   assets/<name>.png (a fruit's to assets/fruit-<kind>.png); a file with more than one frame gives one picture a frame,
   assets/<name>-0.png, <name>-1.png and on. Nothing recolours or redraws it, so what is in art/ is what the game shows. The folders only sort them:
-  - fruit/: a fruit drawn by hand, at the size FRUIT_SIZES gives it. A fruit with no file there is drawn by tools/fruit.py,
-    which is every fruit unless one is saved (each ball's radius is written to src/rules/sizes.ts from the size, so the
-    physics matches the picture);
+  - fruit/: one picture per fruit, at the size FRUIT_SIZES gives it (each ball's radius is written to src/rules/sizes.ts from
+    it, so the physics matches the picture);
   - kitchen/, shop/, items/ and ui/: the rest;
   - screen/: pictures with detail finer than the art's pixel (the Kenney frames and explosion), copied at screen size as they
     are until they are redrawn at art size and moved to another folder.
@@ -32,7 +31,6 @@ from pathlib import Path
 from PIL import Image
 
 from aseprite import AsepriteError, is_aseprite, read as read_aseprite
-from fruit import FRUIT, draw as draw_fruit
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -156,18 +154,9 @@ def write_pictures() -> int:
             fruit.append(source.stem)
         out = picture if source.parent.name == SCREEN_SIZE else picture.resize((picture.width * PX, picture.height * PX), Image.NEAREST)
         out.save(ASSETS / (f"fruit-{name}.png" if source.parent.name == "fruit" else f"{name}.png"))
-    # A fruit with no file in art/fruit is drawn by code (tools/fruit.py), and checked as a drawn one is.
-    for kind, art in FRUIT_SIZES.items():
-        if kind in fruit:
-            continue
-        if kind not in FRUIT:
-            raise SystemExit(f"no picture in art/fruit for {kind}, and tools/fruit.py does not draw one")
-        picture = draw_fruit(kind, art)
-        wrong = off_palette(picture)
-        if wrong is not None:
-            raise SystemExit(f"tools/fruit.py, {kind}: {wrong}")
-        picture.resize((art * PX, art * PX), Image.NEAREST).save(ASSETS / f"fruit-{kind}.png")
-        names[f"fruit-{kind}"] = ROOT / "tools" / "fruit.py"
+    missing = [kind for kind in FRUIT_SIZES if kind not in fruit]
+    if missing:
+        raise SystemExit(f"no picture in art/fruit for {', '.join(missing)}")
     lines = [f"  {kind}: {{ size: {art * PX}, radius: {round(art * PX * SHARES.get(kind, BALL_SHARE))} }}," for kind, art in FRUIT_SIZES.items()]
     SIZES_FILE.write_text(
         "/** Written by tools/make-assets.py: each fruit's sprite size and its ball's radius, in pixels. Do not edit. */\n"
