@@ -578,21 +578,9 @@ function swirlOf(colours: readonly [string, string, string, string], speed: numb
   return [...colours.flatMap((hex) => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255]), speed];
 }
 
-/** The shop's swirl: the awning's reds, in the dark. */
+/** The kitchen wall's swirl, behind the title, the settings and the game: navy blues. And the shop's: the awning's reds, in the dark. */
+export const WALL_SWIRL = swirlOf(["#10141f", "#172038", "#253a5e", "#3c5e8b"], 1);
 export const SHOP_SWIRL = swirlOf(["#090a14", "#241527", "#411d31", "#602c2c"], 0.7);
-
-/** How much of the clock a rent cycle moves the hour in the kitchen's window on: five cycles go once round it. */
-const HOUR_A_CYCLE = 1 / 5;
-
-/**
- * What the kitchen wall's shader takes (assets/kitchen.glsl): the hour in the window (0 afternoon, 0.2 sunset, 0.4 dusk, 0.6
- * night, 0.8 dawn) and where the window is, in art pixels: on the wall to the right of the jar, or off the screen for no window
- * (the title, whose jar stands there).
- */
-export function kitchenOf(cycle: number, window: boolean): number[] {
-  const hour = ((Math.max(1, cycle) - 1) * HOUR_A_CYCLE) % 1;
-  return window ? [hour, 238, 44] : [hour, 400, 44];
-}
 
 /** Seconds a board takes to fill in as it comes up (assets/dissolve.glsl), and how far it has come `time` seconds after. */
 const DISSOLVE_TIME = 0.4;
